@@ -140,7 +140,7 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
 .nameRow input:focus{border-color:#ffc75f}
 .nameRow .btn{min-width:200px;margin-left:16px}
 .rec{margin:0 0 22px;padding:0;text-align:left}
-.rec .row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:50px;margin-bottom:5px;padding:0 24px;border-radius:16px;background:#f7f4fb;font-size:27px}
+.rec .row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:44px;margin-bottom:4px;padding:0 24px;border-radius:16px;background:#f7f4fb;font-size:27px}
 .rec .row.hd{background:none;height:34px;font-size:21px;color:#8a85a0;margin-bottom:2px}
 .rec .row.me{background:#fff1c9;box-shadow:0 0 0 4px #ffc75f}
 .rec .row.top1 .pos{color:#e09b00}
@@ -151,6 +151,11 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
 .rec .sc{width:190px;text-align:center}
 .rec .dt{width:170px;text-align:right;font-size:22px;color:#8a85a0}
 .rec .row.hd .lv,.rec .row.hd .sc,.rec .row.hd .dt{font-size:21px}
+.tabs{text-align:center;margin:0 0 10px}
+.tabs span{display:inline-block;min-width:170px;height:56px;line-height:56px;margin:0 6px;border-radius:18px;background:#f7f4fb;font-size:28px;color:#6e6987;cursor:pointer}
+.tabs span small{font-size:20px;margin-left:6px}
+.tabs span.on{background:#2d2a4a;color:#fff}
+.tabs.act span.on{box-shadow:0 0 0 5px #ffc75f}
 .rec .cap{text-align:center;font-size:22px;color:#16a085;margin-bottom:6px}
 .rec .more{text-align:center;font-size:22px;color:#8a85a0;line-height:20px;margin:2px 0 6px}
 .rec .empty{text-align:center;color:#8a85a0;font-size:26px;line-height:60px}
@@ -190,7 +195,7 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
 #stage.pt #legend{left:30px;width:1020px;padding:12px}
 #stage.pt #legend .rule{display:none}
 #stage.touch #legend .row{flex-wrap:nowrap}
-#stage.touch #legend .kb{flex:1;margin:0 6px;height:88px;line-height:88px;text-align:center;border-radius:24px;background:#f7f4fb;font-size:32px}
+#stage.touch #legend .kb{flex:1;margin:0 5px;height:88px;line-height:88px;text-align:center;border-radius:24px;background:#f7f4fb;font-size:29px;white-space:nowrap}
 #stage.touch:not(.pt) #legend .kb{height:64px;line-height:64px;font-size:26px}
 #stage.pt #mat{left:30px;width:1020px}
 #stage.pt .panel{width:1010px;padding-left:40px;padding-right:40px}
@@ -214,6 +219,7 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
       <span class="k kb" id="kRed"><span class="dot" style="background:#e8384f"></span>다시 섞기</span>
       <span class="k kb" id="kGreen"><span class="dot" style="background:#2fb45a"></span>설정 변경</span>
       <span class="k kb" id="kYellow"><span class="dot" style="background:#f2c230"></span><span id="soundTxt">소리 켜짐</span></span>
+        <span class="k kb" id="kBlue"><span class="dot" style="background:#2f7de1"></span>순위 보기</span>
     </div>
     <div class="rule" id="rule"></div>
     </div>
@@ -225,8 +231,17 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
       <div class="opt act" id="optCount"><div class="lab">인원</div><div class="choices" id="cnt"></div></div>
       <div class="opt" id="optLevel"><div class="lab">난이도</div><div class="choices" id="lvl"></div></div>
       <div class="who" id="who"></div>
-      <div class="btn main" id="start">게임 시작!</div>
-      <div class="hint tvOnly">위아래 방향키로 항목 이동, 좌우로 선택, 확인 버튼으로 시작</div><div class="hint touchOnly">인원과 난이도를 눌러서 고른 뒤 게임 시작을 누르세요</div>
+      <div><span class="btn main" id="start">게임 시작!</span><span class="btn" id="rankBtn">순위 보기</span></div>
+      <div class="hint tvOnly">위아래 방향키로 항목 이동, 좌우로 선택, 확인 버튼으로 시작, 파란 버튼은 순위 보기</div><div class="hint touchOnly">인원과 난이도를 눌러서 고른 뒤 게임 시작을 누르세요</div>
+    </div>
+  </div>
+
+  <div class="ov hide" id="rankOv" style="z-index:15">
+    <div class="panel compact">
+      <h2>기록 순위</h2>
+      <p>혼자서 기록 도전 결과예요. 난이도별로 시도가 적을수록 위예요.</p>
+      <div id="rankBox"></div>
+      <div><span class="btn main sel" id="rankClose">닫기</span></div>
     </div>
   </div>
 
@@ -254,7 +269,7 @@ var RULES=[
 ];
 var CW=110,CH=154,GAP=14,BW=1102,BH=994;
 var deck=[],players=[];
-var KEY={LEFT:37,UP:38,RIGHT:39,DOWN:40,ENTER:13,BACK:461,RED:403,GREEN:404,YELLOW:405,ESC:27,BKSP:8};
+var KEY={LEFT:37,UP:38,RIGHT:39,DOWN:40,ENTER:13,BACK:461,RED:403,GREEN:404,YELLOW:405,BLUE:406,ESC:27,BKSP:8};
 
 /* ---------- 화면 맞춤 ---------- */
 var PT=false,TOUCH=('ontouchstart' in window)||(navigator.maxTouchPoints>0);
@@ -347,10 +362,10 @@ function suit(s){return '<svg viewBox="0 0 100 100" fill="currentColor">'+SUIT_P
 function esc(s){return String(s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
 
 /* ---------- 상태 ---------- */
-var mode='setup',count=load('pairgame-count2',2),level=load('pairgame-level',1),setupRow=0;
+var setupRank=false,mode='setup',count=load('pairgame-count2',2),level=load('pairgame-level',1),setupRow=0;
 if(!(count>=1&&count<=4))count=2;if(!(level>=0&&level<=3))level=1;
 var state=[],open=[],turn=0,lock=false,left=0,total=0,popIdx=-1,timers=[],cur=0,cols=9,tries=0,easyColor='red';
-var res={kind:'',sel:0,ready:false,saved:false,newId:0};
+var res={kind:'',sel:0,ready:false,saved:false,newId:0,tab:1,hl:-1,row:'btns'};
 var LVCOL=['#5cc98f','#5fb4f0','#2f7de1','#ff4d6d'];
 /* ---------- 기록 저장 (기기 + 온라인 공동 순위) ---------- */
 var CLOUD={projectId:'pairgame-732fc',apiKey:'AIzaSyDgfcuet8rgL97T3sGyl-tSE6iqjDj27Jo'};
@@ -573,11 +588,12 @@ function bindBtns(){
 }
 function renderResultBtns(){
   var a=$('again'),r=$('reset');if(!a)return;
-  a.className='btn main'+(res.sel===0&&res.ready&&!inputFocused()?' sel':'');
-  r.className='btn'+(res.sel===1&&res.ready&&!inputFocused()?' sel':'');
+  var on=res.ready&&!inputFocused()&&res.row!=='tabs';
+  a.className='btn main'+(res.sel===0&&on?' sel':'');
+  r.className='btn'+(res.sel===1&&on?' sel':'');
 }
 function finishMulti(){
-  res.kind='multi';res.ready=false;res.sel=0;
+  res.kind='multi';res.ready=false;res.sel=0;res.row='btns';
   var list=[],i;
   for(i=0;i<players.length;i++)list.push({name:players[i].name,score:players[i].score,i:i});
   list.sort(function(x,y){return y.score-x.score||x.i-y.i});
@@ -606,44 +622,74 @@ function finishMulti(){
   }
 }
 function today(){var d=new Date();function z(n){return (n<10?'0':'')+n}return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
-function recRow(r,rank,me){
-  return '<div class="row'+(me?' me':'')+(rank===1?' top1':'')+'"><span class="pos">'+rank+'위</span><span class="nm">'+esc(r.name)+'</span>'+
-    '<span class="lv"><i style="background:'+LVCOL[r.lv]+'">'+LEVELS[r.lv].name+'</i></span>'+
-    '<span class="sc">'+r.pairs+' / '+r.tries+'회</span><span class="dt">'+esc(r.date)+'</span></div>';
-}
 function recCaption(){
   if(!CLOUD_ON)return '이 기기에 저장된 기록이에요. 모두의 순위는 zeimaru.github.io/pairgame 에서 볼 수 있어요.';
-  if(cloudLive)return pending.length?'모두의 종합 순위 (이 기기 기록 '+pending.length+'개는 올리는 중)':'모두의 종합 순위';
+  if(cloudLive)return pending.length?'모두의 순위 (이 기기 기록 '+pending.length+'개는 올리는 중)':'모두의 순위';
   return '인터넷 연결이 안 돼서 마지막으로 받은 순위예요. 연결되면 자동으로 올라가요.';
 }
-function recList(highlightId){
-  var h='<div class="rec"><div class="cap">'+recCaption()+'</div>'+'<div class="row hd"><span class="pos">순위</span><span class="nm">이름</span><span class="lv">난이도</span><span class="sc">맞춘 짝 / 시도</span><span class="dt">날짜</span></div>',i,meRank=0;
-  for(i=0;i<records.length;i++)if(records[i].id===highlightId)meRank=i+1;
-  if(!records.length)h+='<div class="empty">아직 기록이 없어요. 첫 기록을 남겨 보세요!</div>';
-  for(i=0;i<records.length&&i<10;i++)h+=recRow(records[i],i+1,records[i].id===highlightId);
-  if(meRank>10){h+='<div class="more">...</div>'+recRow(records[meRank-1],meRank,true)}
+function recRow(r,rank,me){
+  return '<div class="row'+(me?' me':'')+(rank===1?' top1':'')+'"><span class="pos">'+rank+'위</span><span class="nm">'+esc(r.name)+'</span>'+
+    '<span class="sc">'+r.pairs+' / '+r.tries+'회</span><span class="dt">'+esc(r.date)+'</span></div>';
+}
+function recsOf(lv){var a=[];for(var i=0;i<records.length;i++)if(records[i].lv===lv)a.push(records[i]);return a}
+function recList(highlightId,lv){
+  var list=recsOf(lv),i,meRank=0;
+  var h='<div class="rec"><div class="cap">'+recCaption()+'</div>'+'<div class="row hd"><span class="pos">순위</span><span class="nm">이름</span><span class="sc">맞춘 짝 / 시도</span><span class="dt">날짜</span></div>';
+  for(i=0;i<list.length;i++)if(list[i].id===highlightId)meRank=i+1;
+  if(!list.length)h+='<div class="empty">난이도 '+LEVELS[lv].name+'는 아직 기록이 없어요. 첫 기록을 남겨 보세요!</div>';
+  for(i=0;i<list.length&&i<10;i++)h+=recRow(list[i],i+1,list[i].id===highlightId);
+  if(meRank>10){h+='<div class="more">...</div>'+recRow(list[meRank-1],meRank,true)}
   return h+'</div>';
 }
+function tabsHTML(tab,act){
+  var h='<div class="tabs'+(act?' act':'')+'">';
+  for(var i=0;i<LEVELS.length;i++)h+='<span data-t="'+i+'" class="'+(i===tab?'on':'')+'">'+LEVELS[i].name+'<small>'+recsOf(i).length+'</small></span>';
+  return h+'</div>';
+}
+function renderRec(){var b=$('recBox');if(b)b.innerHTML=tabsHTML(res.tab,res.row==='tabs')+recList(res.hl,res.tab)}
+/* ---------- 순위 보기 ---------- */
+var rk={tab:1,prev:'setup'};
+function renderRank(){$('rankBox').innerHTML=tabsHTML(rk.tab,true)+recList(-1,rk.tab)}
+function openRank(){
+  if(mode==='rank')return;
+  if(mode==='play'&&lock)return;
+  if(mode==='result'&&res.kind==='solo'&&inputFocused()){try{$('nameIn').blur()}catch(e){}}
+  unlock();SFX.tap();
+  rk.prev=mode;rk.tab=(mode==='setup')?level:(players.length?level:rk.tab);
+  mode='rank';hideCursor();renderRank();$('rankOv').className='ov';
+  if(CLOUD_ON)syncCloud(function(){if(mode==='rank')renderRank()});
+}
+function closeRank(){
+  if(mode!=='rank')return;
+  SFX.tap();$('rankOv').className='ov hide';mode=rk.prev;
+  if(mode==='play')moveCursor(cur);
+  if(mode==='setup')renderSetup();
+  if(mode==='result'&&res.kind==='solo')renderRec();
+}
+function setRankTab(n){if(n<0||n>3||n===rk.tab)return;rk.tab=n;SFX.tap();renderRank()}
+function setTab(n){if(n<0||n>3||n===res.tab)return;res.tab=n;SFX.tap();renderRec()}
 function finishSolo(){
-  res.kind='solo';res.ready=true;res.saved=false;res.sel=0;
+  res.kind='solo';res.ready=true;res.saved=false;res.sel=0;res.tab=level;res.hl=-1;res.row='btns';
   var b=bestRecord(level),isBest=!b||tries<b.tries;
-  var h='<h2>완료! '+total+'짝을 '+tries+'회 만에 찾았어요</h2><p id="resSub">'+(isBest?'난이도 '+LEVELS[level].name+' 최고 기록! ':'')+'종합 순위는 난이도가 높을수록, 시도가 적을수록 위예요.</p>'+
+  var h='<h2>완료! '+total+'짝을 '+tries+'회 만에 찾았어요</h2><p id="resSub">'+(isBest?'난이도 '+LEVELS[level].name+' 최고 기록! ':'')+'순위는 난이도별로 따로 매기고, 시도가 적을수록 위예요.</p>'+
     '<div class="nameRow" id="nameRow"><input id="nameIn" maxlength="10" placeholder="이름 입력" value="'+esc(lastName)+'"><span class="btn main" id="saveBtn">저장</span></div>'+
-    '<div id="recBox">'+recList(-1)+'</div>'+btnRow();
+    '<div id="recBox"></div>'+btnRow();
   $('resPanel').className='panel compact';$('resPanel').innerHTML=h;bindBtns();
   $('saveBtn').onclick=saveRecord;
   $('nameIn').onfocus=renderResultBtns;$('nameIn').onblur=renderResultBtns;
+  renderRec();
+  $('recBox').onclick=function(e){var x=e.target;while(x&&x!==this&&!x.getAttribute('data-t'))x=x.parentNode;if(x&&x!==this)setTab(parseInt(x.getAttribute('data-t'),10))};
   $('result').className='ov';
   SFX.fanfare();if(isBest)confetti();
-  if(CLOUD_ON)syncCloud(function(){if(mode==='result'&&res.kind==='solo'&&!res.saved&&$('recBox'))$('recBox').innerHTML=recList(-1)});
+  if(CLOUD_ON)syncCloud(function(){if(mode==='result'&&res.kind==='solo'&&!res.saved)renderRec()});
   later(function(){try{$('nameIn').focus()}catch(e){}renderResultBtns()},400);
 }
 function inputFocused(){var a=document.activeElement;return !!(a&&a.id==='nameIn')}
-function rankOf(id){for(var i=0;i<records.length;i++)if(records[i].id===id)return i+1;return 0}
+function rankOf(id,lv){var a=recsOf(lv);for(var i=0;i<a.length;i++)if(a[i].id===id)return i+1;return 0}
 function showSaved(name,id){
-  var rank=rankOf(id);
-  if($('nameRow'))$('nameRow').innerHTML='<span style="font-size:32px">'+esc(name)+' 님 기록 저장 완료! 종합 '+(rank?rank+'위예요.':'순위 밖이에요.')+'</span>';
-  if($('recBox'))$('recBox').innerHTML=recList(id);
+  var rank=rankOf(id,level);
+  if($('nameRow'))$('nameRow').innerHTML='<span style="font-size:32px">'+esc(name)+' 님 기록 저장 완료! 난이도 '+LEVELS[level].name+'에서 '+(rank?rank+'위예요.':'순위 밖이에요.')+'</span>';
+  res.hl=id;res.tab=level;renderRec();
   return rank;
 }
 function saveRecord(){
@@ -680,7 +726,8 @@ function renderSetup(){
   $('who').innerHTML=h;
   $('optCount').className='opt'+(setupRow===0?' act':'');
   $('optLevel').className='opt'+(setupRow===1?' act':'');
-  $('start').className='btn main'+(setupRow===2?' sel':'');
+  $('start').className='btn main'+(setupRow===2&&!setupRank?' sel':'');
+  $('rankBtn').className='btn'+(setupRow===2&&setupRank?' sel':'');
 }
 function openSetup(){
   clearTimers();lock=false;mode='setup';setupRow=0;hideCursor();
@@ -700,16 +747,24 @@ document.addEventListener('keydown',function(e){
   var k=e.keyCode,handled=true;
   if(mode==='result'&&res.kind==='solo'&&inputFocused()){
     if(k===KEY.ENTER){saveRecord();e.preventDefault()}
-    else if(k===KEY.BACK||k===KEY.ESC||k===KEY.DOWN){try{$('nameIn').blur()}catch(err){}renderResultBtns();e.preventDefault()}
+    else if(k===KEY.BACK||k===KEY.ESC||k===KEY.DOWN){try{$('nameIn').blur()}catch(err){}if(k===KEY.DOWN){res.row='tabs';renderRec()}renderResultBtns();e.preventDefault()}
     return;
   }
-  if(k===KEY.YELLOW){toggleSound()}
+  if(mode==='rank'){
+    if(k===KEY.LEFT)setRankTab(rk.tab-1);
+    else if(k===KEY.RIGHT)setRankTab(rk.tab+1);
+    else if(k===KEY.ENTER||k===KEY.BACK||k===KEY.ESC||k===KEY.BKSP||k===KEY.BLUE)closeRank();
+    else if(k===KEY.YELLOW)toggleSound();
+    else handled=false;
+  }
+  else if(k===KEY.BLUE){openRank()}
+  else if(k===KEY.YELLOW){toggleSound()}
   else if(mode==='setup'){
     if(k===KEY.UP){if(setupRow>0){setupRow--;SFX.tap();renderSetup()}}
     else if(k===KEY.DOWN){if(setupRow<2){setupRow++;SFX.tap();renderSetup()}}
-    else if(k===KEY.LEFT){if(setupRow===0)setCount(count-1);else if(setupRow===1)setLevel(level-1)}
-    else if(k===KEY.RIGHT){if(setupRow===0)setCount(count+1);else if(setupRow===1)setLevel(level+1)}
-    else if(k===KEY.ENTER)beginFromSetup();
+    else if(k===KEY.LEFT){if(setupRow===0)setCount(count-1);else if(setupRow===1)setLevel(level-1);else{setupRank=false;SFX.tap();renderSetup()}}
+    else if(k===KEY.RIGHT){if(setupRow===0)setCount(count+1);else if(setupRow===1)setLevel(level+1);else{setupRank=true;SFX.tap();renderSetup()}}
+    else if(k===KEY.ENTER){if(setupRow===2&&setupRank)openRank();else beginFromSetup()}
     else if(k===KEY.BACK||k===KEY.ESC||k===KEY.BKSP){
       if(players.length&&left>0){mode='play';$('setup').className='ov hide';moveCursor(cur)}
       else{try{window.close()}catch(err){}}
@@ -727,8 +782,13 @@ document.addEventListener('keydown',function(e){
     else handled=false;
   }
   else if(mode==='result'){
-    if(k===KEY.UP&&res.kind==='solo'&&!res.saved){try{$('nameIn').focus()}catch(err){}renderResultBtns()}
+    var solo=res.kind==='solo';
+    if(k===KEY.UP&&solo&&res.row!=='tabs'){res.row='tabs';renderRec();renderResultBtns()}
+    else if(k===KEY.UP&&solo&&!res.saved){res.row='btns';renderRec();try{$('nameIn').focus()}catch(err){}renderResultBtns()}
+    else if(k===KEY.DOWN&&solo&&res.row==='tabs'){res.row='btns';renderRec();renderResultBtns()}
+    else if((k===KEY.LEFT||k===KEY.RIGHT)&&solo&&res.row==='tabs'){setTab(res.tab+(k===KEY.LEFT?-1:1))}
     else if(k===KEY.LEFT||k===KEY.RIGHT){res.sel=res.sel?0:1;renderResultBtns()}
+    else if(k===KEY.ENTER&&solo&&res.row==='tabs'){res.row='btns';renderRec();renderResultBtns()}
     else if(k===KEY.ENTER){if(!res.ready)return;SFX.tap();if(res.sel===0)startGame();else openSetup()}
     else if(k===KEY.RED){if(res.ready){SFX.tap();startGame()}}
     else if(k===KEY.GREEN||k===KEY.BACK||k===KEY.ESC||k===KEY.BKSP){if(res.ready){SFX.tap();openSetup()}}
@@ -750,11 +810,15 @@ $('board').addEventListener('mouseover',function(e){
 },false);
 $('cnt').addEventListener('click',function(e){var t=e.target;while(t&&!t.getAttribute('data-n')&&t!==this)t=t.parentNode;var n=t&&parseInt(t.getAttribute('data-n'),10);setupRow=0;if(n)setCount(n);else renderSetup()},false);
 $('lvl').addEventListener('click',function(e){var t=e.target;while(t&&!t.getAttribute('data-l')&&t!==this)t=t.parentNode;var n=t&&t.getAttribute('data-l');setupRow=1;if(n!==null&&n!==undefined&&t!==this)setLevel(parseInt(n,10));renderSetup()},false);
-$('start').addEventListener('click',beginFromSetup,false);
+$('start').addEventListener('click',function(){setupRank=false;beginFromSetup()},false);
 
 $('kRed').onclick=function(){unlock();if(mode==='play'&&!lock){SFX.tap();startGame()}else if(mode==='result'&&res.ready){SFX.tap();startGame()}};
 $('kGreen').onclick=function(){unlock();if((mode==='play'&&!lock)||(mode==='result'&&res.ready)){SFX.tap();openSetup()}};
 $('kYellow').onclick=function(){toggleSound()};
+$('kBlue').onclick=function(){if(mode==='rank')closeRank();else openRank()};
+$('rankBtn').onclick=function(){setupRow=2;setupRank=true;openRank()};
+$('rankClose').onclick=closeRank;
+$('rankBox').onclick=function(e){var x=e.target;while(x&&x!==this&&!x.getAttribute('data-t'))x=x.parentNode;if(x&&x!==this)setRankTab(parseInt(x.getAttribute('data-t'),10))};
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.self===window.top)navigator.serviceWorker.register('sw.js')}catch(e){}
 
 /* ---------- 시작 ---------- */
