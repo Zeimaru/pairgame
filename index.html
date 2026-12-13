@@ -67,11 +67,11 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
 .card{position:absolute;width:110px;height:154px}
 .inner{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-transition:-webkit-transform .3s ease-in,opacity .3s;transition:transform .3s ease-in,opacity .3s}
 .back,.face{position:absolute;left:0;top:0;width:110px;height:154px}
-.back{height:159px;background:url("back.png") no-repeat 0 0;-webkit-transition:-webkit-transform .12s ease-in .12s;transition:transform .12s ease-in .12s}
+.back{height:159px;background:url("back.png") no-repeat 0 0;-webkit-transition:-webkit-transform .18s ease-in .18s;transition:transform .18s ease-in .18s}
 .face{border-radius:16px;overflow:hidden;background:#fffdf9;color:#2d2a4a;border:3px solid #f1e4d3;border-bottom-width:6px;
- -webkit-transform:scaleX(0);transform:scaleX(0);-webkit-transition:-webkit-transform .12s ease-in 0s;transition:transform .12s ease-in 0s}
+ -webkit-transform:scaleX(0);transform:scaleX(0);-webkit-transition:-webkit-transform .18s ease-in 0s;transition:transform .18s ease-in 0s}
 .card.up .back{-webkit-transform:scaleX(0);transform:scaleX(0);-webkit-transition-delay:0s;transition-delay:0s}
-.card.up .face{-webkit-transform:scaleX(1);transform:scaleX(1);-webkit-transition:-webkit-transform .12s ease-out .12s;transition:transform .12s ease-out .12s}
+.card.up .face{-webkit-transform:scaleX(1);transform:scaleX(1);-webkit-transition:-webkit-transform .18s ease-out .18s;transition:transform .18s ease-out .18s}
 .face.red{color:#ff4d6d}.face.blue{color:#2f7de1}.face.green{color:#1f9d57}
 .c{position:absolute;text-align:center;font-size:27px;line-height:.95;width:34px}
 .c i{display:block;font-style:normal}
@@ -170,6 +170,51 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
 @-webkit-keyframes fall{to{-webkit-transform:translateY(2600px) rotate(720deg)}}
 @keyframes fall{to{transform:translateY(2600px) rotate(720deg)}}
 
+
+/* ---------- 3D 뒤집기 (PC, 휴대폰) ---------- */
+#stage.f3 .card{-webkit-perspective:700px;perspective:700px}
+#stage.f3 .inner{-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.35,.5,1),opacity .3s}
+#stage.f3 .back,#stage.f3 .face{-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:none;transform:none}
+#stage.f3 .face,#stage.f3 .card.up .face,#stage.f3 .card.gone .face{transform:rotateY(180deg)}
+#stage.f3 .card.up .back{transform:none}
+#stage.f3 .card.up .inner{transform:rotateY(180deg)}
+#stage.f3 .card.gone .inner{transform:rotateY(180deg) scale(0);opacity:0}
+#stage.f3 .card.yay .face{animation:yay3 .5s ease-out}
+#stage.f3 .card.nope .face{animation:nope3 .4s ease}
+@keyframes yay3{0%,100%{transform:rotateY(180deg) scale(1)}45%{transform:rotateY(180deg) scale(1.15) translateY(-8px)}}
+@keyframes nope3{0%,100%{transform:rotateY(180deg)}25%{transform:rotateY(180deg) translateX(8px)}50%{transform:rotateY(180deg) translateX(-8px)}75%{transform:rotateY(180deg) translateX(4px)}}
+#stage.f3.fast .inner{transition:transform .28s ease-out,opacity .3s}
+#stage.fast .back{-webkit-transition-duration:.1s;transition-duration:.1s;-webkit-transition-delay:.1s;transition-delay:.1s}
+#stage.fast .face{-webkit-transition-duration:.1s;transition-duration:.1s}
+#stage.fast .card.up .back{-webkit-transition-delay:0s;transition-delay:0s}
+#stage.fast .card.up .face{-webkit-transition-delay:.1s;transition-delay:.1s}
+#stage.f3.fast .back,#stage.f3.fast .face{transition:none}
+/* ---------- 힌트 표시, 아이템 ---------- */
+.hm{display:none;position:absolute;left:50%;top:-16px;width:44px;height:44px;margin-left:-22px;z-index:3;pointer-events:none;-webkit-animation:hmb 1s ease-in-out infinite;animation:hmb 1s ease-in-out infinite}
+.hm svg{width:44px;height:44px}
+.card.up .hm,.card.gone .hm{display:none!important}
+@-webkit-keyframes hmb{50%{-webkit-transform:translateY(-5px)}}
+@keyframes hmb{50%{transform:translateY(-5px)}}
+.ib{position:absolute;right:4px;top:4px;width:36px;height:36px}
+.ib svg{width:36px;height:36px}
+#items{margin-top:12px}
+.it{position:relative;text-align:left;height:64px;margin-bottom:8px;border-radius:20px;background:#fff;border:4px solid #fff;border-bottom-color:#f1e4d3;padding:0 18px 0 8px;font-size:28px;line-height:56px;white-space:nowrap;cursor:pointer;overflow:hidden}
+.it svg{width:46px;height:46px;vertical-align:middle;margin:-4px 10px 0 0}
+.it i{font-style:normal;position:absolute;right:18px;top:0;font-size:30px;color:#ff4d6d}
+.it.off{opacity:.42}
+.it.sel{border-color:#ffc75f;box-shadow:0 0 0 4px #ffc75f}
+.it.pop{-webkit-animation:pop .5s ease-out;animation:pop .5s ease-out}
+#stage.pt #items{display:flex}
+#stage.pt .it{flex:1;margin:0 5px;padding:0 6px;text-align:center;font-size:22px;height:84px;line-height:normal}
+#stage.pt .it svg{display:block;margin:4px auto 0;width:40px;height:40px}
+#stage.pt .it i{top:auto;bottom:2px;right:10px;font-size:22px}
+#stage.pt.solo #players{height:330px}
+.inv{display:inline-block;margin-left:10px;padding:2px 12px;border-radius:14px;background:#ffc75f;color:#2d2a4a;font-size:24px}
+#skipBtn{display:none;position:absolute;right:16px;bottom:14px;height:56px;line-height:56px;padding:0 22px;border-radius:18px;background:#2d2a4a;color:#fff;font-size:24px;cursor:pointer}
+#status.pv #skipBtn{display:block}
+#colorOv .choices div{cursor:pointer}
+#colorOv .choices div b{font-size:34px}
+#mat.invin{border-color:#ffc75f;box-shadow:0 0 0 6px #ffe2a8}
 /* ---------- 세로 화면 (휴대폰) ---------- */
 #stage.touch #cursor{display:none!important}
 #stage.touch .tvOnly{display:none}
@@ -183,7 +228,9 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
 #stage.pt #players .pl.on{transform:none}
 #stage.pt #players .nm{font-size:34px}
 #stage.pt #players .sc{font-size:54px}
-.solo2{display:flex;align-items:center;background:#fff;border-radius:34px;border-bottom:6px solid #f1e4d3;height:214px;padding:0 30px;width:1020px}
+.solo2{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;background:#fff;border-radius:34px;border-bottom:6px solid #f1e4d3;height:200px;padding:0 24px}
+#stage.pt .solo2{width:1020px;height:214px}
+.s2b{-webkit-box-flex:1;-webkit-flex:1}
 .solo2 .ava{width:110px;height:110px}
 .s2a{margin:0 34px;text-align:center}
 .s2a .lbl{font-size:24px;color:#6e6987}
@@ -206,7 +253,7 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
 <div id="stage">
   <div id="side">
     <h1><span class="mini">A</span><span class="mini k">K</span>짝맞추기<span id="lvTag">중</span></h1>
-    <div id="status">인원과 난이도를 정하고 시작하세요.</div>
+    <div id="status"><span id="stTxt">인원과 난이도를 정하고 시작하세요.</span><span id="skipBtn">건너뛰기</span></div>
     <div id="players"></div>
   </div>
 
@@ -233,6 +280,15 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
       <div class="who" id="who"></div>
       <div><span class="btn main" id="start">게임 시작!</span><span class="btn" id="rankBtn">순위 보기</span></div>
       <div class="hint tvOnly">위아래 방향키로 항목 이동, 좌우로 선택, 확인 버튼으로 시작, 파란 버튼은 순위 보기</div><div class="hint touchOnly">인원과 난이도를 눌러서 고른 뒤 게임 시작을 누르세요</div>
+    </div>
+  </div>
+
+  <div class="ov hide" id="colorOv" style="z-index:14">
+    <div class="panel">
+      <h2>어떤 색을 볼까요?</h2>
+      <p>고른 색의 남은 카드를 1초 동안 보여 줘요. 좌우로 고르고 확인을 누르세요.</p>
+      <div class="choices" id="colorChoices"></div>
+      <div class="hint">뒤로 버튼을 누르면 아이템을 쓰지 않고 돌아가요</div>
     </div>
   </div>
 
@@ -273,6 +329,9 @@ var KEY={LEFT:37,UP:38,RIGHT:39,DOWN:40,ENTER:13,BACK:461,RED:403,GREEN:404,YELL
 
 /* ---------- 화면 맞춤 ---------- */
 var PT=false,TOUCH=('ontouchstart' in window)||(navigator.maxTouchPoints>0);
+var ISTV=/Web0S|webOS|NetCast|SmartTV/i.test(navigator.userAgent),FAST=false;
+var FLIP=ISTV?360:500,FLIPF=ISTV?200:280;
+function stageClass(){$('stage').className=(PT?'pt':'')+(TOUCH?' touch':'')+(ISTV?'':' f3')+(count===1&&players.length?' solo':'')+(FAST?' fast':'')}
 function readSafe(){
   var d=document.createElement('div');
   d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
@@ -282,7 +341,7 @@ function readSafe(){
 function fit(){
   var w=window.innerWidth,h=window.innerHeight,st=$('stage'),side=$('side'),mat=$('mat'),leg=$('legend'),wrap=$('wrap');
   var pt=h>w*1.15,was=PT;PT=pt;
-  st.className=(pt?'pt':'')+(TOUCH?' touch':'');
+  stageClass();
   if(pt){
     var s=w/1080,H=Math.round(h/s),sf=readSafe(),sT=sf.t/s,sB=sf.b/s;
     st.style.width='1080px';st.style.height=H+'px';
@@ -333,7 +392,10 @@ var SFX={
     for(var i=0;i<n.length;i++){tone(n[i][0],n[i][1],n[i][2]+0.05,'triangle',0.17);tone(n[i][0]/2,n[i][1],n[i][2]+0.05,'sine',0.06)}
     var c=[523,659,784,1047];for(var j=0;j<c.length;j++)tone(c[j],0.78,0.9,'sine',0.05);
   },
-  tap:function(){tone(880,0,0.06,'sine',0.06)}
+  tap:function(){tone(880,0,0.06,'sine',0.06)},
+  item:function(){var n=[784,988,1175,1568];for(var i=0;i<n.length;i++)tone(n[i],0.45+i*0.06,0.2,'sine',0.09)},
+  magic:function(){var n=[1047,1319,1568,2093];for(var i=0;i<n.length;i++)tone(n[i],i*0.05,0.25,'triangle',0.08)},
+  peek:function(){tone(660,0,0.08,'sine',0.05,990)}
 };
 function renderSound(){$('soundTxt').textContent=muted?'소리 꺼짐':'소리 켜짐'}
 function toggleSound(){muted=!muted;save('pairgame-muted2',muted);renderSound();if(!muted){unlock();SFX.tap()}}
@@ -364,6 +426,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(m){return {'&':'&am
 /* ---------- 상태 ---------- */
 var setupRank=false,mode='setup',count=load('pairgame-count2',2),level=load('pairgame-level',1),setupRow=0;
 if(!(count>=1&&count<=4))count=2;if(!(level>=0&&level<=3))level=1;
+var gotIdx='',hinted={},inv={},invUntil=0,previewing=false,invSel=-1,colorSel=0,colorList=[],hintN=0,freeFlips=0;
 var state=[],open=[],turn=0,lock=false,left=0,total=0,popIdx=-1,timers=[],cur=0,cols=9,tries=0,easyColor='red';
 var res={kind:'',sel:0,ready:false,saved:false,newId:0,tab:1,hl:-1,row:'btns'};
 var LVCOL=['#5cc98f','#5fb4f0','#2f7de1','#ff4d6d'];
@@ -455,7 +518,31 @@ function makeDeck(lv){
   d.push({joker:true,c:'red',key:'JOKER'});d.push({joker:true,c:'black',key:'JOKER'});
   return shuffle(d);
 }
+var ITEMS={
+  view:{svg:'<circle cx="20" cy="20" r="19" fill="#5fb4f0"/><path d="M6 20q14-15 28 0q-14 15-28 0Z" fill="#fff"/><circle cx="20" cy="20" r="6" fill="#2d2a4a"/><circle cx="22" cy="18" r="2" fill="#fff"/>'},
+  inv:{svg:'<circle cx="20" cy="20" r="19" fill="#f5a524"/><path d="M20 7l11 4v8c0 8-5 12-11 15C14 31 9 27 9 19v-8Z" fill="#fff"/><path d="M20 12l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.6-4.5 2.6 1-5-3.7-3.4 5-.6Z" fill="#f5a524"/>'},
+  hint:{svg:'<circle cx="20" cy="20" r="19" fill="#ff8fab"/><path d="M20 8a8 8 0 0 0-5 14.3V26h10v-3.7A8 8 0 0 0 20 8Z" fill="#fff6b0"/><rect x="15.5" y="27.5" width="9" height="3" rx="1.5" fill="#fff"/><rect x="17" y="31.5" width="6" height="2.5" rx="1.2" fill="#fff"/><circle cx="17" cy="15" r="2" fill="#fff"/>'},
+  color:{svg:'<circle cx="20" cy="20" r="19" fill="#b69cff"/><path d="M20 7C12 7 7 13 7 19c0 6 4 9 8 9 3 0 3-3 5-3s3 2 6 2c4 0 7-4 7-9 0-6-6-11-13-11Z" fill="#fff"/><circle cx="14" cy="17" r="2.6" fill="#ff4d6d"/><circle cx="20" cy="13" r="2.6" fill="#5fb4f0"/><circle cx="26" cy="16" r="2.6" fill="#1f9d57"/><circle cx="25" cy="22" r="2.6" fill="#2d2a4a"/>'}
+};
+var ITEMCFG=[{view:1,inv:0,hint:1,color:0},{view:3,inv:10,hint:2,color:0},{view:5,inv:20,hint:4,color:1},{view:10,inv:30,hint:6,color:2}];
+var ITEMORDER=['view','inv','hint','color'];
+function itemSVG(k){return '<svg viewBox="0 0 40 40">'+ITEMS[k].svg+'</svg>'}
+function itemName(k){var c=ITEMCFG[level];return k==='view'?c.view+'초 전체보기':k==='inv'?c.inv+'초 무적':k==='hint'?'힌트':'색상 보기'}
+function itemTypes(){var c=ITEMCFG[level],a=[];for(var i=0;i<ITEMORDER.length;i++)if(c[ITEMORDER[i]])a.push(ITEMORDER[i]);return a}
+var HINTCOL=['#ffc75f','#5fb4f0','#5cc98f','#ff8fab','#b69cff','#ff7a3d'];
+function hintSVG(n){var c=HINTCOL[n%HINTCOL.length];return '<svg viewBox="0 0 44 44"><path d="M22 3l5.5 11.5 12.5 1.6-9.2 8.6 2.4 12.4L22 31l-11.2 6.1 2.4-12.4L4 16.1l12.5-1.6Z" fill="'+c+'" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>'}
+function placeItems(){
+  if(count!==1)return;
+  var c=ITEMCFG[level],list=[],k,n,keys={},pairs=[],i;
+  for(i=0;i<ITEMORDER.length;i++){k=ITEMORDER[i];n=(k==='hint'||k==='color')?c[k]:(c[k]?1:0);while(n-->0)list.push(k)}
+  for(i=0;i<deck.length;i++){if(!keys[deck[i].key]){keys[deck[i].key]=1;pairs.push(deck[i].key)}}
+  shuffle(pairs);
+  for(i=0;i<list.length&&i<pairs.length;i++)for(var j=0;j<deck.length;j++)if(deck[j].key===pairs[i])deck[j].item=list[i];
+}
 function faceHTML(d){
+  return faceInner(d)+(d.item?'<div class="ib">'+itemSVG(d.item)+'</div>':'');
+}
+function faceInner(d){
   if(d.joker)return '<div class="jk"><b>JOKER</b>'+jokerSVG(d.c==='red')+'</div>';
   var letter=(d.r==='J'||d.r==='Q'||d.r==='K');
   var mid=letter?'<div class="badge">'+d.r+'</div>':'<div class="mid">'+suit(d.s)+'</div>';
@@ -478,7 +565,7 @@ function renderBoard(){
   b.style.width=L.bw+'px';b.style.height=L.bh+'px';b.style.webkitTransform=t;b.style.transform=t;
   for(i=0;i<deck.length;i++){
     p=pos(i);
-    h+='<div class="card'+(state[i]==='up'?' up':state[i]==='gone'?' gone':'')+'" data-i="'+i+'" style="left:'+p.x+'px;top:'+p.y+'px"><div class="slot"></div><div class="inner"><div class="back"></div><div class="face '+deck[i].c+'">'+faceHTML(deck[i])+'</div></div></div>';
+    h+='<div class="card'+(state[i]==='up'?' up':state[i]==='gone'?' gone':'')+'" data-i="'+i+'" style="left:'+p.x+'px;top:'+p.y+'px"><div class="slot"></div><div class="inner"><div class="back"></div><div class="face '+deck[i].c+'">'+faceHTML(deck[i])+'</div></div><div class="hm"'+(hinted[i]!==undefined?' style="display:block"':'')+'>'+(hinted[i]!==undefined?hintSVG(hinted[i]):'')+'</div></div>';
   }
   h+='<div id="cursor"></div>';
   b.innerHTML=h;
@@ -491,16 +578,13 @@ function moveCursor(i){
 function bestRecord(lv){for(var i=0;i<records.length;i++)if(records[i].lv===lv)return records[i];return null}
 function renderPlayers(){
   var h='',i,p;
-  if(count===1&&PT){
-    var b2=bestRecord(level);
+  if(count===1){
+    var b2=bestRecord(level),now=new Date().getTime(),il=invUntil>now?Math.ceil((invUntil-now)/1000):0;
     h='<div class="solo2">'+avatar(0)+'<div class="s2a"><div class="lbl">뒤집은 횟수</div><div class="big"><span class="'+(popIdx===0?'pop':'')+'" style="display:inline-block">'+tries+'</span><small>회</small></div></div>'+
-      '<div class="s2b"><div class="sub">찾은 짝 '+(total-left)+' / '+total+'</div><div class="best">'+(b2?'최고 기록: '+esc(b2.name)+' '+b2.tries+'회':'이 난이도는 아직 기록이 없어요')+'</div></div></div>';
-  }else if(count===1){
-    var b=bestRecord(level);
-    h='<div class="solo"><div class="top">'+avatar(0)+'혼자서 기록 도전</div>'+
-      '<div class="lbl">뒤집은 횟수</div><div class="big"><span class="'+(popIdx===0?'pop':'')+'" style="display:inline-block">'+tries+'</span><small>회</small></div>'+
-      '<div class="sub">찾은 짝 '+(total-left)+' / '+total+'</div>'+
-      '<div class="best">'+(b?'이 난이도 최고 기록: '+esc(b.name)+' '+b.tries+'회':'이 난이도는 아직 기록이 없어요')+'</div></div>';
+      '<div class="s2b"><div class="sub">찾은 짝 '+(total-left)+' / '+total+(il?'<span class="inv">무적 '+il+'초</span>':'')+'</div><div class="best">'+(b2?'최고 기록: '+esc(b2.name)+' '+b2.tries+'회':'이 난이도는 아직 기록이 없어요')+'</div></div></div>';
+    var ty=itemTypes();h+='<div id="items">';
+    for(i=0;i<ty.length;i++){var kk=ty[i];h+='<div class="it'+(inv[kk]?'':' off')+(invSel===i?' sel':'')+(gotIdx===kk?' pop':'')+'" data-k="'+kk+'">'+itemSVG(kk)+itemName(kk)+'<i>'+(inv[kk]?'x'+inv[kk]:'')+'</i></div>'}
+    h+='</div>';gotIdx='';
   }else{
     for(i=0;i<players.length;i++){
       p=players[i];var on=(i===turn&&left>0);
@@ -513,9 +597,9 @@ function renderPlayers(){
   $('players').innerHTML=h;popIdx=-1;
 }
 function setStatus(prefix){
-  if(count===1){$('status').innerHTML=(prefix||'')+'카드 2장을 골라 보세요!';return}
+  if(count===1){$('stTxt').innerHTML=(prefix||'')+'카드 2장을 골라 보세요!';return}
   var p=players[turn];
-  $('status').innerHTML=(prefix||'')+'<span style="color:'+COLORS[turn]+'">'+esc(p.name)+'</span> 차례예요. 카드 2장을 골라 보세요!';
+  $('stTxt').innerHTML=(prefix||'')+'<span style="color:'+COLORS[turn]+'">'+esc(p.name)+'</span> 차례예요. 카드 2장을 골라 보세요!';
 }
 function cardEl(i){return $('board').children[i]}
 
@@ -525,21 +609,26 @@ function startGame(){
   open=[];turn=0;lock=false;total=deck.length/2;left=total;cur=0;tries=0;
   players=[];for(var k=0;k<count;k++)players.push({name:ANIMALS[k],score:0});
   if(count===1)players[0].name='나';
-  mode='play';
+  hinted={};inv={view:0,inv:0,hint:0,color:0};invUntil=0;previewing=false;invSel=-1;hintN=0;freeFlips=0;FAST=false;
+  placeItems();
+  mode='play';stageClass();if(PT)fit();
+  $('mat').className='';$('status').className='';$('colorOv').className='ov hide';
   $('setup').className='ov hide';$('result').className='ov hide';$('confetti').innerHTML='';
   $('lvTag').textContent=LEVELS[level].name;
   $('rule').textContent=level===0?RULES[0].replace('한 가지 색',easyColor==='red'?'빨강':'검정'):RULES[level];
   renderBoard();renderPlayers();setStatus('');
+  if(count===1)startPreview();
 }
 function flipUp(i){state[i]='up';cardEl(i).className='card up'}
 function flipDown(i){state[i]='down';cardEl(i).className='card'}
 function take(i){state[i]='gone';cardEl(i).className='card gone'}
 
 function pick(i){
-  if(mode!=='play'||lock||left===0)return;
+  if(mode!=='play'||lock||left===0||previewing)return;
   if(state[i]!=='down')return;
+  if(invSel>=0){invSel=-1;renderPlayers()}
   unlock();SFX.flip();flipUp(i);open.push(i);
-  if(open.length===2){lock=true;if(count===1){tries++;popIdx=0;renderPlayers()}check()}
+  if(open.length===2){lock=true;if(count===1){if(new Date().getTime()<invUntil)freeFlips++;else{tries++;popIdx=0}renderPlayers()}check()}
 }
 function check(){
   var a=open[0],b=open[1],p=players[turn];
@@ -547,9 +636,13 @@ function check(){
     later(function(){SFX.match();cardEl(a).className='card up yay';cardEl(b).className='card up yay'},380);
     later(function(){
       take(a);take(b);p.score++;left--;open=[];if(count>1)popIdx=turn;
+      var got=(count===1&&deck[a].item)?deck[a].item:'';
+      if(got){inv[got]++;gotIdx=got;SFX.item()}
+      delete hinted[a];delete hinted[b];
       renderPlayers();
       if(left===0){later(finish,600);return}
-      if(count===1)setStatus('<span class="good">짝을 찾았어요!</span><br>');
+      if(got)setStatus('<span class="good">아이템 획득! '+itemName(got)+'</span><br>');
+      else if(count===1)setStatus('<span class="good">짝을 찾았어요!</span><br>');
       else setStatus('<span class="good">짝꿍 찾았다! +1점, 한 번 더!</span><br>');
       lock=false;
     },1150);
@@ -561,6 +654,80 @@ function check(){
       renderPlayers();setStatus('<span class="bad">아쉽다, 짝이 아니에요.</span><br>');lock=false;
     },1300);
   }
+}
+
+/* ---------- 1인 모드: 시작 미리보기 ---------- */
+function showIdx(a,on){for(var i=0;i<a.length;i++){var k=a[i];if(state[k]!=='down')continue;cardEl(k).className=on?'card up':'card'}}
+function allIdx(){var a=[];for(var i=0;i<deck.length;i++)if(state[i]==='down')a.push(i);return a}
+function rowIdx(r){var a=[];for(var i=r*cols;i<Math.min(deck.length,(r+1)*cols);i++)a.push(i);return a}
+function colorIdx(c){var a=[];for(var i=0;i<deck.length;i++)if(deck[i].c===c&&state[i]==='down')a.push(i);return a}
+function presentColors(){var o=['red','black','blue','green'],a=[];for(var i=0;i<o.length;i++)if(colorIdx(o[i]).length)a.push(o[i]);return a}
+function startPreview(){
+  previewing=true;lock=true;FAST=true;stageClass();hideCursor();
+  $('status').className='pv';
+  var t=500,steps=[],n=deck.length,rows=Math.ceil(n/cols),i,HOLD=500;
+  function step(idx,label,single){steps.push({idx:idx,label:label,single:single})}
+  if(level===0||level===1){for(i=0;i<n;i++)step([i],'한 장씩 보여 줄게요',true)}
+  if(level>=2){step(allIdx(),'전체 카드를 보여 줄게요');var pc=presentColors();for(i=0;i<pc.length;i++)step(colorIdx(pc[i]),COLORNAME[pc[i]]+' 카드를 보여 줄게요')}
+  if(level>=1){for(i=0;i<rows;i++)step(rowIdx(i),(i+1)+'번째 줄을 보여 줄게요')}
+  for(i=0;i<steps.length;i++){
+    (function(s,at,last){
+      later(function(){$('stTxt').innerHTML='<span class="good">잘 기억하세요!</span><br>'+s.label;showIdx(s.idx,true);SFX.peek()},at);
+      later(function(){showIdx(s.idx,false)},at+FLIPF+HOLD);
+    })(steps[i],t,i===steps.length-1);
+    t+=steps[i].single?(FLIPF+HOLD)*0.75:(FLIPF*2+HOLD+120);
+  }
+  later(endPreview,t+FLIPF+HOLD);
+}
+var COLORNAME={red:'빨강',black:'검정',blue:'파랑',green:'초록'};
+function endPreview(){
+  if(!previewing)return;
+  clearTimers();showIdx(allIdx(),false);
+  previewing=false;lock=false;FAST=false;stageClass();
+  $('status').className='';moveCursor(cur);
+  SFX.tap();setStatus('<span class="good">시작!</span> ');
+}
+/* ---------- 1인 모드: 아이템 ---------- */
+function canUse(){return mode==='play'&&count===1&&!lock&&!previewing&&left>0&&open.length===0}
+function useItem(k){
+  if(!inv[k]){SFX.miss();return}
+  if(!canUse()){if(open.length)setStatus('<span class="bad">카드를 다 뒤집은 다음에 쓸 수 있어요.</span><br>');return}
+  if(k==='view'){
+    inv.view--;SFX.magic();var sec=ITEMCFG[level].view,a=allIdx();lock=true;renderPlayers();
+    $('stTxt').innerHTML='<span class="good">'+sec+'초 전체보기!</span><br>잘 기억하세요';showIdx(a,true);
+    later(function(){showIdx(a,false);later(function(){lock=false;setStatus('')},FLIP)},sec*1000+FLIP);
+  }else if(k==='inv'){
+    inv.inv--;SFX.magic();var now=new Date().getTime();invUntil=Math.max(invUntil,now)+ITEMCFG[level].inv*1000;
+    $('mat').className='invin';renderPlayers();tickInv();
+    setStatus('<span class="good">무적 시작! 이 동안은 뒤집어도 횟수가 늘지 않아요.</span><br>');
+  }else if(k==='hint'){
+    var keys={},cand=[],i;
+    for(i=0;i<deck.length;i++){if(state[i]==='down'&&hinted[i]===undefined){(keys[deck[i].key]=keys[deck[i].key]||[]).push(i)}}
+    for(var kk in keys)if(keys.hasOwnProperty(kk)&&keys[kk].length===2)cand.push(keys[kk]);
+    if(!cand.length){setStatus('<span class="bad">지금은 힌트를 줄 짝이 없어요.</span><br>');return}
+    inv.hint--;SFX.magic();var pr=cand[Math.floor(Math.random()*cand.length)],hn=hintN++;
+    for(i=0;i<2;i++){hinted[pr[i]]=hn;var m=cardEl(pr[i]).querySelector('.hm');m.innerHTML=hintSVG(hn);m.style.display='block'}
+    renderPlayers();setStatus('<span class="good">힌트! 같은 별이 붙은 두 장이 짝이에요.</span><br>');
+  }else if(k==='color'){
+    colorList=presentColors();if(!colorList.length)return;colorSel=0;mode='color';renderColor();$('colorOv').className='ov';SFX.tap();
+  }
+}
+function renderColor(){
+  var h='',hex={red:'#ff4d6d',black:'#2d2a4a',blue:'#2f7de1',green:'#1f9d57'};
+  for(var i=0;i<colorList.length;i++){var c=colorList[i];h+='<div data-c="'+i+'" class="'+(i===colorSel?'sel':'')+'" style="'+(i===colorSel?'background:'+hex[c]+';border-bottom-color:'+hex[c]:'')+'"><b style="color:'+(i===colorSel?'#fff':hex[c])+'">'+COLORNAME[c]+'</b><small>'+colorIdx(c).length+'장</small></div>'}
+  $('colorChoices').innerHTML=h;
+}
+function closeColor(useIt){
+  $('colorOv').className='ov hide';mode='play';
+  if(!useIt){SFX.tap();return}
+  inv.color--;SFX.magic();var c=colorList[colorSel],a=colorIdx(c);lock=true;renderPlayers();
+  $('stTxt').innerHTML='<span class="good">'+COLORNAME[c]+' 카드 1초 보기!</span>';showIdx(a,true);
+  later(function(){showIdx(a,false);later(function(){lock=false;setStatus('')},FLIP)},1000+FLIP);
+}
+function tickInv(){
+  var now=new Date().getTime();
+  if(invUntil<=now){invUntil=0;$('mat').className='';if(mode==='play'&&count===1){renderPlayers();if(!lock)setStatus('<span class="bad">무적이 끝났어요.</span><br>')}return}
+  renderPlayers();setTimeout(tickInv,Math.min(1000,invUntil-now+20));
 }
 
 /* ---------- 결과 ---------- */
@@ -575,8 +742,8 @@ function confetti(){
 }
 function hideCursor(){var c=$('cursor');if(c)c.style.display='none'}
 function finish(){
-  mode='result';hideCursor();
-  $('status').textContent='모든 짝을 찾았어요. 게임 끝!';
+  mode='result';hideCursor();invUntil=0;$('mat').className='';
+  $('stTxt').textContent='모든 짝을 찾았어요. 게임 끝!';
   if(count===1)finishSolo();else finishMulti();
 }
 function btnRow(){
@@ -651,7 +818,7 @@ function renderRec(){var b=$('recBox');if(b)b.innerHTML=tabsHTML(res.tab,res.row
 var rk={tab:1,prev:'setup'};
 function renderRank(){$('rankBox').innerHTML=tabsHTML(rk.tab,true)+recList(-1,rk.tab)}
 function openRank(){
-  if(mode==='rank')return;
+  if(mode==='rank'||mode==='color')return;
   if(mode==='play'&&lock)return;
   if(mode==='result'&&res.kind==='solo'&&inputFocused()){try{$('nameIn').blur()}catch(e){}}
   unlock();SFX.tap();
@@ -770,9 +937,31 @@ document.addEventListener('keydown',function(e){
       else{try{window.close()}catch(err){}}
     }else handled=false;
   }
+  else if(mode==='color'){
+    if(k===KEY.LEFT){if(colorSel>0){colorSel--;SFX.tap();renderColor()}}
+    else if(k===KEY.RIGHT){if(colorSel<colorList.length-1){colorSel++;SFX.tap();renderColor()}}
+    else if(k===KEY.ENTER)closeColor(true);
+    else if(k===KEY.BACK||k===KEY.ESC||k===KEY.BKSP)closeColor(false);
+    else handled=false;
+  }
+  else if(mode==='play'&&previewing){
+    if(k===KEY.ENTER||k===KEY.BACK||k===KEY.ESC)endPreview();
+    else if(k===KEY.RED){startGame()}
+    else handled=false;
+  }
+  else if(mode==='play'&&invSel>=0){
+    var ty=itemTypes();
+    if(k===KEY.UP){if(invSel>0){invSel--;SFX.tap();renderPlayers()}}
+    else if(k===KEY.DOWN){if(invSel<ty.length-1){invSel++;SFX.tap();renderPlayers()}}
+    else if(k===KEY.RIGHT||k===KEY.BACK||k===KEY.ESC){invSel=-1;renderPlayers();moveCursor(cur)}
+    else if(k===KEY.ENTER)useItem(ty[invSel]);
+    else if(k===KEY.RED){if(!lock){unlock();SFX.tap();startGame()}}
+    else handled=false;
+  }
   else if(mode==='play'){
     var c=cur%cols,r=Math.floor(cur/cols),rows=Math.ceil(deck.length/cols);
-    if(k===KEY.LEFT){if(c>0)moveCursor(cur-1)}
+    if(k===KEY.LEFT&&c===0&&count===1&&itemTypes().length){invSel=0;SFX.tap();renderPlayers()}
+    else if(k===KEY.LEFT){if(c>0)moveCursor(cur-1)}
     else if(k===KEY.RIGHT){if(c<cols-1&&cur+1<deck.length)moveCursor(cur+1)}
     else if(k===KEY.UP){if(r>0)moveCursor(cur-cols)}
     else if(k===KEY.DOWN){if(r<rows-1&&cur+cols<deck.length)moveCursor(cur+cols)}
@@ -815,6 +1004,10 @@ $('start').addEventListener('click',function(){setupRank=false;beginFromSetup()}
 $('kRed').onclick=function(){unlock();if(mode==='play'&&!lock){SFX.tap();startGame()}else if(mode==='result'&&res.ready){SFX.tap();startGame()}};
 $('kGreen').onclick=function(){unlock();if((mode==='play'&&!lock)||(mode==='result'&&res.ready)){SFX.tap();openSetup()}};
 $('kYellow').onclick=function(){toggleSound()};
+$('players').onclick=function(e){var x=e.target;while(x&&x!==this&&!(x.getAttribute&&x.getAttribute('data-k')))x=x.parentNode;if(x&&x!==this){unlock();useItem(x.getAttribute('data-k'))}};
+$('skipBtn').onclick=function(){if(previewing)endPreview()};
+$('colorChoices').onclick=function(e){var x=e.target;while(x&&x!==this&&!(x.getAttribute&&x.getAttribute('data-c')))x=x.parentNode;if(x&&x!==this){colorSel=parseInt(x.getAttribute('data-c'),10);closeColor(true)}};
+$('colorOv').onclick=function(e){if(e.target===this)closeColor(false)};
 $('kBlue').onclick=function(){if(mode==='rank')closeRank();else openRank()};
 $('rankBtn').onclick=function(){setupRow=2;setupRank=true;openRank()};
 $('rankClose').onclick=closeRank;
