@@ -215,6 +215,13 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
 #colorOv .choices div{cursor:pointer}
 #colorOv .choices div b{font-size:34px}
 #mat.invin{border-color:#ffc75f;box-shadow:0 0 0 6px #ffe2a8}
+#cd{display:none;position:absolute;left:0;top:0;width:100%;height:100%;z-index:12;pointer-events:none;text-align:center;background:rgba(255,246,229,.35)}
+#cd span{position:absolute;left:0;right:0;top:50%;margin-top:-150px;height:300px;line-height:300px;font-size:300px;color:#ff4d6d;text-shadow:0 10px 0 #fff,0 14px 0 rgba(45,42,74,.15);-webkit-animation:cdpop .85s ease-out forwards;animation:cdpop .85s ease-out forwards}
+#cd span.go{font-size:220px;color:#2d2a4a;text-shadow:0 10px 0 #ffc75f,0 14px 0 rgba(45,42,74,.15);-webkit-animation:cdgo 1s cubic-bezier(.3,1.6,.5,1) forwards;animation:cdgo 1s cubic-bezier(.3,1.6,.5,1) forwards}
+@-webkit-keyframes cdpop{0%{-webkit-transform:scale(2.4);opacity:0}25%{-webkit-transform:scale(1);opacity:1}80%{-webkit-transform:scale(.9);opacity:1}100%{-webkit-transform:scale(.6);opacity:0}}
+@keyframes cdpop{0%{transform:scale(2.4);opacity:0}25%{transform:scale(1);opacity:1}80%{transform:scale(.9);opacity:1}100%{transform:scale(.6);opacity:0}}
+@-webkit-keyframes cdgo{0%{-webkit-transform:scale(.2) rotate(-12deg);opacity:0}40%{-webkit-transform:scale(1.15) rotate(3deg);opacity:1}70%{-webkit-transform:scale(1) rotate(0)}100%{-webkit-transform:scale(1.3);opacity:0}}
+@keyframes cdgo{0%{transform:scale(.2) rotate(-12deg);opacity:0}40%{transform:scale(1.15) rotate(3deg);opacity:1}70%{transform:scale(1) rotate(0)}100%{transform:scale(1.3);opacity:0}}
 /* ---------- 세로 화면 (휴대폰) ---------- */
 #stage.touch #cursor{display:none!important}
 #stage.touch .tvOnly{display:none}
@@ -305,6 +312,7 @@ h1{margin:0 0 22px;font-size:72px;line-height:1.05;font-weight:normal;display:-w
     <div class="panel" id="resPanel"></div>
   </div>
 
+  <div id="cd"></div>
   <div id="confetti"></div>
 </div>
 
@@ -395,7 +403,9 @@ var SFX={
   tap:function(){tone(880,0,0.06,'sine',0.06)},
   item:function(){var n=[784,988,1175,1568];for(var i=0;i<n.length;i++)tone(n[i],0.45+i*0.06,0.2,'sine',0.09)},
   magic:function(){var n=[1047,1319,1568,2093];for(var i=0;i<n.length;i++)tone(n[i],i*0.05,0.25,'triangle',0.08)},
-  peek:function(){tone(660,0,0.08,'sine',0.05,990)}
+  peek:function(){tone(660,0,0.08,'sine',0.05,990)},
+  beep:function(){tone(660,0,0.14,'square',0.05)},
+  go:function(){tone(988,0,0.12,'square',0.06);tone(1319,0.12,0.3,'square',0.06);tone(1976,0.12,0.3,'sine',0.04)}
 };
 function renderSound(){$('soundTxt').textContent=muted?'소리 꺼짐':'소리 켜짐'}
 function toggleSound(){muted=!muted;save('pairgame-muted2',muted);renderSound();if(!muted){unlock();SFX.tap()}}
@@ -426,7 +436,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(m){return {'&':'&am
 /* ---------- 상태 ---------- */
 var setupRank=false,mode='setup',count=load('pairgame-count2',2),level=load('pairgame-level',1),setupRow=0;
 if(!(count>=1&&count<=4))count=2;if(!(level>=0&&level<=3))level=1;
-var gotIdx='',hinted={},inv={},invUntil=0,previewing=false,invSel=-1,colorSel=0,colorList=[],hintN=0,freeFlips=0;
+var counting=false,gotIdx='',hinted={},inv={},invUntil=0,previewing=false,invSel=-1,colorSel=0,colorList=[],hintN=0,freeFlips=0;
 var state=[],open=[],turn=0,lock=false,left=0,total=0,popIdx=-1,timers=[],cur=0,cols=9,tries=0,easyColor='red';
 var res={kind:'',sel:0,ready:false,saved:false,newId:0,tab:1,hl:-1,row:'btns'};
 var LVCOL=['#5cc98f','#5fb4f0','#2f7de1','#ff4d6d'];
@@ -612,12 +622,12 @@ function startGame(){
   hinted={};inv={view:0,inv:0,hint:0,color:0};invUntil=0;previewing=false;invSel=-1;hintN=0;freeFlips=0;FAST=false;
   placeItems();
   mode='play';stageClass();if(PT)fit();
-  $('mat').className='';$('status').className='';$('colorOv').className='ov hide';
+  $('mat').className='';$('status').className='';$('colorOv').className='ov hide';$('cd').style.display='none';counting=false;
   $('setup').className='ov hide';$('result').className='ov hide';$('confetti').innerHTML='';
   $('lvTag').textContent=LEVELS[level].name;
   $('rule').textContent=level===0?RULES[0].replace('한 가지 색',easyColor==='red'?'빨강':'검정'):RULES[level];
   renderBoard();renderPlayers();setStatus('');
-  if(count===1)startPreview();
+  if(count===1)startPreview();else countdown();
 }
 function flipUp(i){state[i]='up';cardEl(i).className='card up'}
 function flipDown(i){state[i]='down';cardEl(i).className='card'}
@@ -665,33 +675,47 @@ function presentColors(){var o=['red','black','blue','green'],a=[];for(var i=0;i
 function startPreview(){
   previewing=true;lock=true;FAST=true;stageClass();hideCursor();
   $('status').className='pv';
-  var t=500,steps=[],n=deck.length,rows=Math.ceil(n/cols),i,HOLD=500;
-  function step(idx,label,single){steps.push({idx:idx,label:label,single:single})}
-  if(level===0||level===1){for(i=0;i<n;i++)step([i],'한 장씩 보여 줄게요',true)}
-  if(level>=2){step(allIdx(),'전체 카드를 보여 줄게요');var pc=presentColors();for(i=0;i<pc.length;i++)step(colorIdx(pc[i]),COLORNAME[pc[i]]+' 카드를 보여 줄게요')}
-  if(level>=1){for(i=0;i<rows;i++)step(rowIdx(i),(i+1)+'번째 줄을 보여 줄게요')}
+  var t=400,steps=[],n=deck.length,rows=Math.ceil(n/cols),i;
+  var ALLHOLD=[2000,4000,6000,8000][level];
+  function step(idx,label,hold){steps.push({idx:idx,label:label,hold:hold})}
+  step(allIdx(),'전체 카드를 보여 줄게요',ALLHOLD);
+  if(level>=2){var pc=presentColors();for(i=0;i<pc.length;i++)step(colorIdx(pc[i]),COLORNAME[pc[i]]+' 카드를 보여 줄게요',500)}
+  if(level>=1){for(i=0;i<rows;i++)step(rowIdx(i),(i+1)+'번째 줄을 보여 줄게요',500)}
   for(i=0;i<steps.length;i++){
-    (function(s,at,last){
-      later(function(){$('stTxt').innerHTML='<span class="good">잘 기억하세요!</span><br>'+s.label;showIdx(s.idx,true);SFX.peek()},at);
-      later(function(){showIdx(s.idx,false)},at+FLIPF+HOLD);
-    })(steps[i],t,i===steps.length-1);
-    t+=steps[i].single?(FLIPF+HOLD)*0.75:(FLIPF*2+HOLD+120);
+    (function(s,at){
+      later(function(){$('stTxt').innerHTML='<span class="good">잘 기억하세요!</span><br>'+s.label+(s.hold>=1000?' ('+(s.hold/1000)+'초)':'');showIdx(s.idx,true);SFX.peek()},at);
+      later(function(){showIdx(s.idx,false)},at+FLIPF+s.hold);
+    })(steps[i],t);
+    t+=FLIPF*2+steps[i].hold+120;
   }
-  later(endPreview,t+FLIPF+HOLD);
+  later(endPreview,t);
 }
 var COLORNAME={red:'빨강',black:'검정',blue:'파랑',green:'초록'};
 function endPreview(){
   if(!previewing)return;
   clearTimers();showIdx(allIdx(),false);
-  previewing=false;lock=false;FAST=false;stageClass();
-  $('status').className='';moveCursor(cur);
-  SFX.tap();setStatus('<span class="good">시작!</span> ');
+  previewing=false;FAST=false;stageClass();
+  $('status').className='';
+  countdown();
+}
+/* ---------- 3, 2, 1, START ---------- */
+function countdown(){
+  lock=true;counting=true;hideCursor();
+  $('stTxt').innerHTML='<span class="good">곧 시작해요!</span><br>준비하세요';
+  var seq=['3','2','1','START!'];
+  for(var i=0;i<seq.length;i++){
+    (function(txt,k){later(function(){
+      $('cd').innerHTML='<span class="'+(k===3?'go':'num')+'">'+txt+'</span>';$('cd').style.display='block';
+      if(k===3)SFX.go();else SFX.beep();
+    },k*850)})(seq[i],i);
+  }
+  later(function(){$('cd').style.display='none';$('cd').innerHTML='';counting=false;lock=false;moveCursor(cur);setStatus('')},3*850+1000);
 }
 /* ---------- 1인 모드: 아이템 ---------- */
-function canUse(){return mode==='play'&&count===1&&!lock&&!previewing&&left>0&&open.length===0}
+function canUse(){return mode==='play'&&count===1&&!lock&&!previewing&&!counting&&left>0&&open.length<2}
 function useItem(k){
   if(!inv[k]){SFX.miss();return}
-  if(!canUse()){if(open.length)setStatus('<span class="bad">카드를 다 뒤집은 다음에 쓸 수 있어요.</span><br>');return}
+  if(!canUse())return;
   if(k==='view'){
     inv.view--;SFX.magic();var sec=ITEMCFG[level].view,a=allIdx();lock=true;renderPlayers();
     $('stTxt').innerHTML='<span class="good">'+sec+'초 전체보기!</span><br>잘 기억하세요';showIdx(a,true);
@@ -897,7 +921,7 @@ function renderSetup(){
   $('rankBtn').className='btn'+(setupRow===2&&setupRank?' sel':'');
 }
 function openSetup(){
-  clearTimers();lock=false;mode='setup';setupRow=0;hideCursor();
+  clearTimers();lock=false;mode='setup';setupRow=0;hideCursor();$('cd').style.display='none';counting=false;previewing=false;FAST=false;stageClass();$('status').className='';
   try{if(document.activeElement)document.activeElement.blur()}catch(e){}
   renderSetup();$('result').className='ov hide';$('confetti').innerHTML='';$('setup').className='ov';
 }
